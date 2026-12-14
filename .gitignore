@@ -211,6 +211,17 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Python environments and local vault storage
+.venv/
+.mypy_cache/
+.pytest_cache/
+data/
+*.zarr/
+
+# Local database files
+*.sqlite3
+*.db
+
 # PyPI configuration file
 .pypirc
 

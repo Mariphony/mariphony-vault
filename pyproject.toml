@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mariphony-vault"
+version = "0.1.0"
+description = "Chunked, calibrated acoustic storage and privacy-aware catalog APIs."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "fastapi>=0.115",
+    "mariphony-physics>=0.1.0",
+    "mariphony-spec>=0.1.0",
+    "numpy>=1.26",
+    "pydantic>=2.7",
+    "pystac>=1.11",
+    "python-multipart>=0.0.9",
+    "scipy>=1.12",
+    "soundfile>=0.12.1",
+    "sqlalchemy>=2.0",
+    "uvicorn[standard]>=0.30",
+    "zarr>=2.18.7,<4",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+dev = [
+    "httpx>=0.27",
+    "mypy>=1.10",
+    "pytest>=8.2",
+    "ruff>=0.6",
+    "scipy-stubs>=1.12",
+    "types-jsonschema>=4.22",
+]
+
+[tool.uv.sources]
+mariphony-physics = { path = "../mariphony-physics", editable = true }
+mariphony-spec = { path = "../mariphony-spec", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mariphony_vault", "api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "api"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "ANN", "D"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["api", "src", "tests"]
+warn_unreachable = true
+disable_error_code = ["import-untyped"]
+
+[[tool.mypy.overrides]]
+module = ["pystac.*", "soundfile", "zarr.*"]
+ignore_missing_imports = true
