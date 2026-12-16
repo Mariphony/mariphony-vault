@@ -204,8 +204,7 @@ def ingest_recording(
                 "channel_types": [channel.value for channel in recording_asset.channels],
                 "privacy_status": recording_asset.privacy_status.value,
                 "calibration_curves": [
-                    curves[channel].model_dump(mode="json")
-                    for channel in recording_asset.channels
+                    curves[channel].model_dump(mode="json") for channel in recording_asset.channels
                 ],
                 "full_scale_voltage_v": full_scale_voltage_v,
                 "calibration_version": "sensor-response-v1",
@@ -366,10 +365,7 @@ def read_spectrogram_tile(
         time_s=[float(value) for value in selected_time],
         channel_types=channel_types,
         units_by_channel=_string_attribute(group, "units_by_channel"),
-        psd_db=[
-            [[float(value) for value in row] for row in channel]
-            for channel in values
-        ],
+        psd_db=[[[float(value) for value in row] for row in channel] for channel in values],
     )
 
 
@@ -521,9 +517,7 @@ def _write_spectrogram_level(
             "hop_length": hop,
             "scaling": "density",
             "window": "hann",
-            "units_by_channel": [
-                _reference_unit(channel) for channel in asset.channels
-            ],
+            "units_by_channel": [_reference_unit(channel) for channel in asset.channels],
         }
     )
 

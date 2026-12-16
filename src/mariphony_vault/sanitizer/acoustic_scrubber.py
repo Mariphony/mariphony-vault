@@ -286,12 +286,14 @@ def _sanitize_deployment(
     longitude = _snap(deployment.longitude_deg, config.coordinate_grid_deg)
     latitude = min(90.0, max(-90.0, latitude))
     longitude = min(180.0, max(-180.0, longitude))
-    start_seconds = math.floor(
-        deployment.deployment_start.timestamp() / config.timestamp_grid_s
-    ) * config.timestamp_grid_s
-    end_seconds = math.ceil(
-        deployment.deployment_end.timestamp() / config.timestamp_grid_s
-    ) * config.timestamp_grid_s
+    start_seconds = (
+        math.floor(deployment.deployment_start.timestamp() / config.timestamp_grid_s)
+        * config.timestamp_grid_s
+    )
+    end_seconds = (
+        math.ceil(deployment.deployment_end.timestamp() / config.timestamp_grid_s)
+        * config.timestamp_grid_s
+    )
     if end_seconds <= start_seconds:
         end_seconds = start_seconds + config.timestamp_grid_s
 
@@ -300,8 +302,12 @@ def _sanitize_deployment(
         {
             "latitude_deg": latitude,
             "longitude_deg": longitude,
-            "sensor_depth_m": _snap_down(deployment.sensor_depth_m, config.depth_grid_m),
-            "seafloor_depth_m": _snap_up(deployment.seafloor_depth_m, config.depth_grid_m),
+            "sensor_depth_m": min(
+                11_000.0, _snap_down(deployment.sensor_depth_m, config.depth_grid_m)
+            ),
+            "seafloor_depth_m": min(
+                11_000.0, _snap_up(deployment.seafloor_depth_m, config.depth_grid_m)
+            ),
             "deployment_start": datetime.fromtimestamp(start_seconds, tz=UTC),
             "deployment_end": datetime.fromtimestamp(end_seconds, tz=UTC),
         }
@@ -329,7 +335,7 @@ def _sanitize_bbox(
         math.floor(bbox[2] / config.depth_grid_m) * config.depth_grid_m,
         east,
         north,
-        math.ceil(bbox[5] / config.depth_grid_m) * config.depth_grid_m,
+        min(11_000.0, math.ceil(bbox[5] / config.depth_grid_m) * config.depth_grid_m),
     )
 
 

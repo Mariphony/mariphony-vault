@@ -64,3 +64,23 @@ def test_explicit_tonal_notch_preserves_separate_biological_call(
     assert result.notched_frequencies_hz == (440.0,)
     assert result.sanitized_deployment.latitude_deg != asset.deployment.latitude_deg
     assert result.sanitized_deployment.deployment_start <= asset.deployment.deployment_start
+
+
+def test_trench_depth_coarsening_clamps_to_spec_limit(
+    make_recording: RecordingFactory,
+) -> None:
+    """Coarsening seafloor depth near 11,000 m must not exceed spec Meters upper bound."""
+    _, asset, _, _ = make_recording()
+    sample_rate = int(asset.hardware.sample_rate_hz)
+    deep_dep = asset.deployment.model_copy(
+        update={"sensor_depth_m": 10_850.0, "seafloor_depth_m": 10_950.0}
+    )
+    deep_asset = asset.model_copy(update={"deployment": deep_dep})
+    samples = np.zeros((sample_rate, 3), dtype=np.float64)
+    result = scrub_audio(
+        samples,
+        sample_rate,
+        deep_asset,
+        AcousticScrubConfig(tonal_frequencies_hz=[], auto_detect_tonals=False, depth_grid_m=300.0),
+    )
+    assert result.sanitized_deployment.seafloor_depth_m == 11_000.0

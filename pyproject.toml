@@ -36,8 +36,8 @@ dev = [
 ]
 
 [tool.uv.sources]
-mariphony-physics = { path = "../mariphony-physics", editable = true }
-mariphony-spec = { path = "../mariphony-spec", editable = true }
+mariphony-physics = { git = "https://github.com/Mariphony/mariphony-physics.git" }
+mariphony-spec = { git = "https://github.com/Mariphony/mariphony-spec.git" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mariphony_vault", "api"]

@@ -129,9 +129,9 @@ def create_app(
     max_upload_bytes: int | None = None,
 ) -> FastAPI:
     """Create an isolated Vault service and its persistent catalog."""
-    root = Path(
-        data_dir or os.environ.get("MARIPHONY_VAULT_DATA_DIR", "data")
-    ).expanduser().resolve()
+    root = (
+        Path(data_dir or os.environ.get("MARIPHONY_VAULT_DATA_DIR", "data")).expanduser().resolve()
+    )
     root.mkdir(parents=True, exist_ok=True)
     recordings_dir = root / "recordings"
     recordings_dir.mkdir(parents=True, exist_ok=True)
@@ -207,8 +207,7 @@ def create_app(
         if suffix not in {".wav", ".flac"}:
             raise HTTPException(status_code=415, detail="only WAV and FLAC uploads are supported")
         if recording_id is not None and (
-            not _RECORDING_ID_PATTERN.fullmatch(recording_id)
-            or recording_id in {".", ".."}
+            not _RECORDING_ID_PATTERN.fullmatch(recording_id) or recording_id in {".", ".."}
         ):
             raise HTTPException(status_code=422, detail="recording_id is not path-safe")
         try:
@@ -222,8 +221,7 @@ def create_app(
                 not isinstance(fft_payload, list)
                 or not fft_payload
                 or any(
-                    not isinstance(value, int) or isinstance(value, bool)
-                    for value in fft_payload
+                    not isinstance(value, int) or isinstance(value, bool) for value in fft_payload
                 )
             ):
                 raise ValueError("nfft_levels_json must encode a non-empty integer list")
@@ -375,11 +373,7 @@ def create_app(
             body.config.notch_quality_factor,
             sample_rate,
         )
-        after = (
-            apply_notch_filter(preview, sections)
-            if sections is not None
-            else preview.copy()
-        )
+        after = apply_notch_filter(preview, sections) if sections is not None else preview.copy()
         preview_stride = max(1, math.ceil(preview.shape[0] / 1024))
         preview_times = (
             np.arange(preview_start, preview_end, preview_stride, dtype=np.float64) / sample_rate
@@ -434,7 +428,7 @@ def create_app(
             notched_frequencies_hz=list(scrub.notched_frequencies_hz),
             preview_time_s=[float(value) for value in preview_times],
             before_samples=_to_channel_lists(before_preview),
-            after_samples=_to_channel_lists(after_preview[::preview_stride, :]),
+            after_samples=_to_channel_lists(after_preview),
             sanitized_deployment=scrub.sanitized_deployment.model_dump(mode="json"),
             derivative_recording_id=derivative_id,
             recording_asset=sanitized_asset,
@@ -642,11 +636,7 @@ def _write_sanitized_wav(
             read_start = max(0, start - guard_samples)
             read_end = min(sample_count, end + guard_samples)
             block = np.asarray(source_samples[read_start:read_end, :], dtype=np.float64)
-            filtered = (
-                apply_notch_filter(block, sections)
-                if sections is not None
-                else block
-            )
+            filtered = apply_notch_filter(block, sections) if sections is not None else block
             left = start - read_start
             right = left + end - start
             output.write(np.asarray(filtered[left:right, :], dtype=np.float32))

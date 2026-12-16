@@ -83,6 +83,11 @@ def test_upload_tiles_sanitization_and_mystery_workflow(
         assert sanitized["privacy_status"] == "defense_sanitized"
         assert len(sanitized["before_samples"]) == 3
         assert len(sanitized["after_samples"]) == 3
+        assert (
+            len(sanitized["before_samples"][0])
+            == len(sanitized["after_samples"][0])
+            == len(sanitized["preview_time_s"])
+        )
         assert sanitized["recording_asset"]["privacy_status"] == "defense_sanitized"
         derivative_id = sanitized["derivative_recording_id"]
         assert derivative_id

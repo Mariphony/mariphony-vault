@@ -48,12 +48,9 @@ def make_recording(tmp_path: Path) -> RecordingFactory:
         time_s = np.arange(sample_count, dtype=np.float64) / sample_rate_hz
         samples = np.zeros((sample_count, len(channels)), dtype=np.float64)
         for channel_index in range(len(channels)):
-            samples[:, channel_index] = (
-                0.3 * np.sin(2.0 * np.pi * 440.0 * time_s)
-                + 0.08
-                * np.sin(2.0 * np.pi * 900.0 * time_s)
-                * ((time_s >= 1.0) & (time_s <= 1.4))
-            )
+            samples[:, channel_index] = 0.3 * np.sin(2.0 * np.pi * 440.0 * time_s) + 0.08 * np.sin(
+                2.0 * np.pi * 900.0 * time_s
+            ) * ((time_s >= 1.0) & (time_s <= 1.4))
         audio_path = tmp_path / filename
         sf.write(audio_path, samples, sample_rate_hz, subtype="PCM_16")
         checksum = hashlib.sha256(audio_path.read_bytes()).hexdigest()
@@ -66,8 +63,7 @@ def make_recording(tmp_path: Path) -> RecordingFactory:
             seabed_substrate_type=SeabedSubstrateType.SAND,
             platform_type=PlatformType.FIXED_MOORING,
             deployment_start=datetime(2024, 1, 1, tzinfo=UTC),
-            deployment_end=datetime(2024, 1, 1, tzinfo=UTC)
-            + timedelta(seconds=duration_s),
+            deployment_end=datetime(2024, 1, 1, tzinfo=UTC) + timedelta(seconds=duration_s),
         )
         hardware = SensorHardwareMetadata(
             sensor_id="synthetic-array-01",

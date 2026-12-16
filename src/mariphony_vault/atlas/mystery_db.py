@@ -191,9 +191,13 @@ class MysteryDatabase:
     def get_recording(self, recording_id: str) -> RecordingCatalogEntry | None:
         """Read a registered recording by ID."""
         with self.engine.connect() as connection:
-            row = connection.execute(
-                select(self.recordings).where(self.recordings.c.recording_id == recording_id)
-            ).mappings().one_or_none()
+            row = (
+                connection.execute(
+                    select(self.recordings).where(self.recordings.c.recording_id == recording_id)
+                )
+                .mappings()
+                .one_or_none()
+            )
         if row is None:
             return None
         return RecordingCatalogEntry(
@@ -203,8 +207,7 @@ class MysteryDatabase:
             metadata_path=str(row["metadata_path"]),
             recording_asset=RecordingAsset.model_validate(row["recording_asset_json"]),
             calibration_curves=[
-                CalibrationCurve.model_validate(value)
-                for value in row["calibration_curves_json"]
+                CalibrationCurve.model_validate(value) for value in row["calibration_curves_json"]
             ],
             sample_rate_hz=float(row["sample_rate_hz"]),
             sample_count=int(row["sample_count"]),
@@ -215,9 +218,15 @@ class MysteryDatabase:
         if not 1 <= limit <= 500:
             raise ValueError("limit must be between 1 and 500")
         with self.engine.connect() as connection:
-            rows = connection.execute(
-                select(self.recordings).order_by(self.recordings.c.created_at.desc()).limit(limit)
-            ).mappings().all()
+            rows = (
+                connection.execute(
+                    select(self.recordings)
+                    .order_by(self.recordings.c.created_at.desc())
+                    .limit(limit)
+                )
+                .mappings()
+                .all()
+            )
         return [
             RecordingCatalogEntry(
                 recording_id=str(row["recording_id"]),
@@ -255,17 +264,27 @@ class MysteryDatabase:
         }
         with self.engine.begin() as connection:
             connection.execute(insert(self.annotations).values(**values))
-            row = connection.execute(
-                select(self.annotations).where(self.annotations.c.annotation_id == record_id)
-            ).mappings().one()
+            row = (
+                connection.execute(
+                    select(self.annotations).where(self.annotations.c.annotation_id == record_id)
+                )
+                .mappings()
+                .one()
+            )
         return _row_to_record(row)
 
     def get(self, annotation_id: str) -> MysteryAnnotationRecord | None:
         """Read one annotation by its stable ID."""
         with self.engine.connect() as connection:
-            row = connection.execute(
-                select(self.annotations).where(self.annotations.c.annotation_id == annotation_id)
-            ).mappings().one_or_none()
+            row = (
+                connection.execute(
+                    select(self.annotations).where(
+                        self.annotations.c.annotation_id == annotation_id
+                    )
+                )
+                .mappings()
+                .one_or_none()
+            )
         return _row_to_record(row) if row is not None else None
 
     def list(
@@ -293,20 +312,21 @@ class MysteryDatabase:
         """Replace annotation content/evidence and increment the revision."""
         _require_mystery_code(payload.annotation)
         with self.engine.begin() as connection:
-            current = connection.execute(
-                select(self.annotations)
-                .where(self.annotations.c.annotation_id == annotation_id)
-                .with_for_update()
-            ).mappings().one_or_none()
+            current = (
+                connection.execute(
+                    select(self.annotations)
+                    .where(self.annotations.c.annotation_id == annotation_id)
+                    .with_for_update()
+                )
+                .mappings()
+                .one_or_none()
+            )
             if current is None:
                 return None
             now = datetime.now(UTC)
-            code_changed = (
-                _annotation_code(
-                    AcousticAnnotation.model_validate(current["annotation_json"])
-                )
-                != _annotation_code(payload.annotation)
-            )
+            code_changed = _annotation_code(
+                AcousticAnnotation.model_validate(current["annotation_json"])
+            ) != _annotation_code(payload.annotation)
             reviews_json = [] if code_changed else current["expert_reviews_json"]
             status = "pending" if code_changed else current["consensus_status"]
             consensus_code = None if code_changed else current["consensus_code"]
@@ -315,9 +335,7 @@ class MysteryDatabase:
                 .where(self.annotations.c.annotation_id == annotation_id)
                 .values(
                     annotation_json=payload.annotation.model_dump(mode="json"),
-                    visual_evidence_json=[
-                        str(uri) for uri in payload.visual_camera_frame_uris
-                    ],
+                    visual_evidence_json=[str(uri) for uri in payload.visual_camera_frame_uris],
                     edna_vouchers_json=payload.edna_voucher_ids,
                     expert_reviews_json=reviews_json,
                     consensus_status=status,
@@ -326,9 +344,15 @@ class MysteryDatabase:
                     updated_at=now,
                 )
             )
-            updated = connection.execute(
-                select(self.annotations).where(self.annotations.c.annotation_id == annotation_id)
-            ).mappings().one()
+            updated = (
+                connection.execute(
+                    select(self.annotations).where(
+                        self.annotations.c.annotation_id == annotation_id
+                    )
+                )
+                .mappings()
+                .one()
+            )
         return _row_to_record(updated)
 
     def delete(self, annotation_id: str) -> bool:
@@ -346,11 +370,15 @@ class MysteryDatabase:
     ) -> MysteryAnnotationRecord | None:
         """Upsert one review per expert and recompute consensus atomically."""
         with self.engine.begin() as connection:
-            current = connection.execute(
-                select(self.annotations)
-                .where(self.annotations.c.annotation_id == annotation_id)
-                .with_for_update()
-            ).mappings().one_or_none()
+            current = (
+                connection.execute(
+                    select(self.annotations)
+                    .where(self.annotations.c.annotation_id == annotation_id)
+                    .with_for_update()
+                )
+                .mappings()
+                .one_or_none()
+            )
             if current is None:
                 return None
             reviews = [
@@ -365,9 +393,7 @@ class MysteryDatabase:
                 update(self.annotations)
                 .where(self.annotations.c.annotation_id == annotation_id)
                 .values(
-                    expert_reviews_json=[
-                        item.model_dump(mode="json") for item in reviews
-                    ],
+                    expert_reviews_json=[item.model_dump(mode="json") for item in reviews],
                     consensus_status=(
                         "consensus_reached" if consensus_code is not None else "pending"
                     ),
@@ -376,9 +402,15 @@ class MysteryDatabase:
                     updated_at=now,
                 )
             )
-            updated = connection.execute(
-                select(self.annotations).where(self.annotations.c.annotation_id == annotation_id)
-            ).mappings().one()
+            updated = (
+                connection.execute(
+                    select(self.annotations).where(
+                        self.annotations.c.annotation_id == annotation_id
+                    )
+                )
+                .mappings()
+                .one()
+            )
         return _row_to_record(updated)
 
     def close(self) -> None:
@@ -423,13 +455,10 @@ def _row_to_record(row: RowMapping | Mapping[str, object]) -> MysteryAnnotationR
         annotation_id=str(values["annotation_id"]),
         recording_id=str(values["recording_id"]),
         annotation=AcousticAnnotation.model_validate(values["annotation_json"]),
-        visual_camera_frame_uris=[
-            AnyUrl(value) for value in values["visual_evidence_json"]
-        ],
+        visual_camera_frame_uris=[AnyUrl(value) for value in values["visual_evidence_json"]],
         edna_voucher_ids=list(values["edna_vouchers_json"]),
         expert_reviews=[
-            ExpertReview.model_validate(value)
-            for value in values["expert_reviews_json"]
+            ExpertReview.model_validate(value) for value in values["expert_reviews_json"]
         ],
         consensus_status=values["consensus_status"],
         consensus_code=values["consensus_code"],
