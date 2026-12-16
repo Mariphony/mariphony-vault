@@ -27,6 +27,7 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from mariphony_spec.schemas.hmd import HybridMillidecadeSpectrum
 from mariphony_spec.schemas.recording import RecordingAsset
 from mariphony_spec.schemas.sensors import CalibrationCurve
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -41,6 +42,7 @@ from mariphony_vault.atlas.mystery_db import (
     MysteryDatabase,
     RecordingCatalogEntry,
 )
+from mariphony_vault.hmd.converter import compute_hmd_from_zarr
 from mariphony_vault.ingest.pipeline import (
     IngestedRecording,
     SpectrogramTile,
@@ -327,6 +329,37 @@ def create_app(
         except (OSError, ValueError, KeyError) as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
         return _tile_response(recording_id, tile)
+
+    @application.get(
+        "/v1/recordings/{recording_id}/hmd",
+        response_model=HybridMillidecadeSpectrum,
+        tags=["spectrograms"],
+    )
+    def recording_hmd(
+        recording_id: str,
+        channel_index: int = Query(default=0, ge=0),
+        averaging_window_s: float = Query(default=60.0, gt=0.0, le=3600.0),
+        f_min_hz: float = Query(default=1.0, ge=1.0),
+        f_max_hz: float | None = Query(default=None, gt=1.0),
+    ) -> HybridMillidecadeSpectrum:
+        """Compute Hybrid Millidecade Spectra (HMD) for an ingested recording."""
+        entry = _require_recording(catalog, recording_id)
+        if channel_index >= len(entry.recording_asset.channels):
+            raise HTTPException(status_code=422, detail="channel_index out of range")
+        zarr_path = _catalog_path(entry.zarr_path, recordings_dir)
+        try:
+            return compute_hmd_from_zarr(
+                zarr_path,
+                recording_id=recording_id,
+                start_time_utc=entry.recording_asset.deployment.deployment_start,
+                sample_rate_hz=float(entry.sample_rate_hz),
+                channel_index=channel_index,
+                averaging_window_s=averaging_window_s,
+                f_min_hz=f_min_hz,
+                f_max_hz=f_max_hz,
+            )
+        except (OSError, ValueError, KeyError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
 
     @application.post(
         "/v1/recordings/{recording_id}/sanitize",

@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: "mariphony-vault: Cloud-Native Zarr/STAC Ocean Sound Archive, HMD Converter, and Defense Scrubber"
+message: "If you use mariphony-vault in your research, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Saravanan
+    given-names: Anbu
+    alias: Alphalite07
+repository-code: "https://github.com/Mariphony/mariphony-vault"
+url: "https://github.com/Mariphony/mariphony-vault"
+license: Apache-2.0
+version: "0.2.0-dev"
+keywords:
+  - bioacoustics
+  - hybrid-millidecade-spectra
+  - zarr
+  - stac
+  - ocean-data
+  - iso-18405
+references:
+  - type: article
+    title: "Hybrid millidecade spectra: A practical format for exchange of long-term ambient sound data"
+    authors:
+      - family-names: Martin
+        given-names: S. Bruce
+    journal: "JASA Express Letters"
+    year: 2021
+    doi: "10.1121/10.0003324"
+  - type: dataset
+    title: "NOAA NCEI Passive Acoustic Data Archive"
+    authors:
+      - name: "NOAA National Centers for Environmental Information"
+    doi: "10.25921/PF0H-SQ72"

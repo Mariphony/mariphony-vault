@@ -602,7 +602,7 @@ wheels = [
 [[package]]
 name = "mariphony-physics"
 version = "0.1.0"
-source = { git = "https://github.com/Mariphony/mariphony-physics.git#40b31ed8338e983aa3f09e68c6c1473e3ffcf93d" }
+source = { git = "https://github.com/Mariphony/mariphony-physics.git#2b714c6aa78981140a701389963079dd59feda26" }
 dependencies = [
     { name = "mariphony-spec" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -615,7 +615,7 @@ dependencies = [
 [[package]]
 name = "mariphony-spec"
 version = "0.1.0"
-source = { git = "https://github.com/Mariphony/mariphony-spec.git#65b55436ddd3a6e0c9620f2799a5980a411c9dfc" }
+source = { git = "https://github.com/Mariphony/mariphony-spec.git#64828992d6041aa476bd98d405d76686778058aa" }
 dependencies = [
     { name = "jsonschema" },
     { name = "pydantic" },
@@ -629,6 +629,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "mariphony-physics" },
     { name = "mariphony-spec" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -662,6 +663,7 @@ postgres = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.27" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "mariphony-physics", git = "https://github.com/Mariphony/mariphony-physics.git" },
     { name = "mariphony-spec", git = "https://github.com/Mariphony/mariphony-spec.git" },
