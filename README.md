@@ -1,32 +1,26 @@
 # mariphony-vault
 
-**Cloud-native Zarr/STAC ocean sound archive, defense/privacy acoustic sanitizer, and mystery-sound atlas API.**
+<p>
+  <img src="https://img.shields.io/badge/release-v0.1.1-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.1.1" />
+  <img src="https://img.shields.io/badge/service-FastAPI%20%3A8001-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="FastAPI :8001" />
+  <img src="https://img.shields.io/badge/storage-Zarr%20%2F%20STAC-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="Zarr / STAC" />
+  <img src="https://img.shields.io/badge/license-Apache--2.0-0F0F12?style=flat-square&labelColor=09090B&color=A1A1AA" alt="Apache-2.0" />
+</p>
 
-Petabytes of coastal and deep-ocean hydrophone data remain locked offline due to unstandardized storage, slow monolithic WAV files, and naval/defense sensitivity around narrowband machinery tonals and exact sensor coordinates. `mariphony-vault` ingests calibrated multi-channel audio into chunked Zarr v2/v3 stores with multi-resolution spectrogram pyramids and STAC catalogs, scrubs sensitive narrowband tonals + coordinates into `DEFENSE_SANITIZED` assets, and serves a FastAPI (`:8001`) atlas for collaborative `BIO.MYSTERY.*` tagging linked to eDNA and optical observations.
+**Cloud-native Zarr/STAC ocean sound archive, defense/privacy acoustic sanitizer (`DEFENSE_SANITIZED`), and mystery-sound atlas API.**
+
+![Live Sound Vault Spectrogram, Defense Sanitizer & AI Workbench Demo](docs/assets/demo-vault-ai.gif)
+
+Petabytes of ocean hydrophone data remain locked offline due to monolithic WAV storage and defense sensitivity around narrowband machinery tonals and exact sensor coordinates. `mariphony-vault` builds chunked Zarr spectrogram pyramids with STAC catalogs, scrubs sensitive narrowband harmonics + coordinates into `DEFENSE_SANITIZED` releases, and powers collaborative `BIO.MYSTERY.*` tagging linked to eDNA and video.
 
 ---
 
-## Visual Overview
+## Scientific Figures & Live Atlas
 
-### Live Sound Vault Spectrogram & Atlas Workspace
-![Sound Vault 60fps tiled spectrogram workspace with ice colormap and BIO.MYSTERY tagger](docs/assets/vault-spectrogram-atlas.png)
-*Live `mariphony-studio` Sound Vault connected to `mariphony-vault :8001`: 60fps tiled spectrogram with calibrated dB colorbar, linear/log frequency axis, gain offset, and box-selection `BIO.MYSTERY.*` annotation capture.*
-
-### Defense Acoustic Scrubber (`DEFENSE_SANITIZED`)
 ![Before vs after DEFENSE_SANITIZED PSD showing >25 dB narrowband machinery notch](docs/assets/sanitizer_notch_comparison.png)
-*Zero-phase IIR notch filtering suppresses persistent narrowband machinery harmonics (`180 / 360 / 540 Hz`) by >25 dB while preserving biological vocalizations (`85 Hz` and `620 Hz`) for open science release.*
+*Zero-phase IIR notch filtering attenuates narrowband machinery harmonics (`180 / 360 / 540 Hz`) by >25 dB while preserving biological vocalizations (`85 Hz` and `620 Hz`).*
 
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    WAV["Calibrated WAV / FLAC<br/>+ mariphony-spec Metadata"] --> ING["ingest/pipeline.py<br/>Zarr Store + PSD Pyramids + STAC"]
-    ING --> SCRUB["sanitizer/acoustic_scrubber.py<br/>Tonal Notch + Spatial/Depth Fuzzing"]
-    ING & SCRUB --> DB["atlas/mystery_db.py<br/>SQLAlchemy Mystery-Sound & eDNA Links"]
-    ING & SCRUB & DB --> API["FastAPI :8001<br/>/v1/recordings · /v1/tiles · /v1/sanitize · /v1/annotations"]
-```
+![Sound Vault 60fps tiled spectrogram workspace](docs/assets/vault-spectrogram-atlas.png)
 
 ---
 
@@ -35,10 +29,11 @@ flowchart LR
 ```bash
 uv sync --extra dev
 uv run pytest -q
-
-# Start Sound Vault FastAPI server on port 8001
 uv run uvicorn api.main:app --host 127.0.0.1 --port 8001
 ```
+
+<details>
+<summary><strong>REST API Endpoints (<code>:8001</code>)</strong></summary>
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
@@ -47,6 +42,8 @@ uv run uvicorn api.main:app --host 127.0.0.1 --port 8001
 | `/v1/recordings/{id}/tile` | `GET` | Serve multi-resolution spectrogram tiles (`level`, `t_start`, `t_end`) |
 | `/v1/sanitize/preview` | `POST` | Apply narrowband tonal notching and spatial/depth coarsening (`DEFENSE_SANITIZED`) |
 | `/v1/annotations` | `GET` / `POST` | Query and persist `BIO.MYSTERY.*` annotations with eDNA/video links |
+
+</details>
 
 ---
 
@@ -60,18 +57,4 @@ uv run uvicorn api.main:app --host 127.0.0.1 --port 8001
 
 ---
 
-## Mariphony Ecosystem
-
-Part of the 8-repository [**Mariphony**](https://github.com/Mariphony) ecosystem:
-[`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) ·
-[`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) ·
-[**`mariphony-vault`**](https://github.com/Mariphony/mariphony-vault) ·
-[`mariphony-ai`](https://github.com/Mariphony/mariphony-ai) ·
-[`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) ·
-[`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) ·
-[`mariphony-hw`](https://github.com/Mariphony/mariphony-hw) ·
-[`mariphony-studio`](https://github.com/Mariphony/mariphony-studio)
-
-## License
-
-Licensed under the [Apache License 2.0](LICENSE).
+**Mariphony Ecosystem:** [`mariphony-spec`](https://github.com/Mariphony/mariphony-spec) · [`mariphony-physics`](https://github.com/Mariphony/mariphony-physics) · [**`mariphony-vault`**](https://github.com/Mariphony/mariphony-vault) · [`mariphony-ai`](https://github.com/Mariphony/mariphony-ai) · [`mariphony-twin`](https://github.com/Mariphony/mariphony-twin) · [`mariphony-policy`](https://github.com/Mariphony/mariphony-policy) · [`mariphony-hw`](https://github.com/Mariphony/mariphony-hw) · [`mariphony-studio`](https://github.com/Mariphony/mariphony-studio) · [Apache-2.0](LICENSE)
