@@ -691,23 +691,28 @@ def _create_array(
                 overwrite=True,
             ),
         )
-    return group.create_dataset(
-        name,
-        shape=shape,
-        dtype=dtype,
-        chunks=chunks,
-        overwrite=True,
+    group_any: Any = group
+    return cast(
+        zarr.Array[Any],
+        group_any.create_dataset(
+            name,
+            shape=shape,
+            dtype=dtype,
+            chunks=chunks,
+            overwrite=True,
+        ),
     )
 
 
 def _open_group_for_write(path: Path) -> zarr.Group:
     """Create interoperable Zarr v2 stores across installed Zarr generations."""
     parameters = inspect.signature(zarr.open_group).parameters
+    open_group: Any = zarr.open_group
     if "zarr_format" in parameters:
-        return zarr.open_group(str(path), mode="w", zarr_format=2)
+        return cast(zarr.Group, open_group(str(path), mode="w", zarr_format=2))
     if "zarr_version" in parameters:
-        return zarr.open_group(str(path), mode="w", zarr_version=2)
-    return zarr.open_group(str(path), mode="w")
+        return cast(zarr.Group, open_group(str(path), mode="w", zarr_version=2))
+    return cast(zarr.Group, open_group(str(path), mode="w"))
 
 
 def _zarr_group(parent: zarr.Group, name: str) -> zarr.Group:
