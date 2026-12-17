@@ -10,6 +10,7 @@ repository-code: "https://github.com/Mariphony/mariphony-vault"
 url: "https://github.com/Mariphony/mariphony-vault"
 license: Apache-2.0
 version: "0.2.0-dev"
+doi: 10.5281/zenodo.25317149
 keywords:
   - bioacoustics
   - hybrid-millidecade-spectra

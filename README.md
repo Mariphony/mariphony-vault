@@ -1,7 +1,7 @@
 # mariphony-vault
 
 <p>
-  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" />
+  <img src="https://img.shields.io/badge/release-v0.2.0--dev-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="v0.2.0-dev" /> [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25317149.svg)](https://doi.org/10.5281/zenodo.25317149)
   <img src="https://img.shields.io/badge/service-FastAPI%20%3A8001-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="FastAPI :8001" />
   <img src="https://img.shields.io/badge/storage-Zarr%20%2F%20STAC%20%2F%20HMD-0F0F12?style=flat-square&labelColor=09090B&color=F59E0B" alt="Zarr / STAC / HMD" />
   <img src="https://img.shields.io/badge/standard-ISO%2018405%20%2F%20SoundCoop-0F0F12?style=flat-square&labelColor=09090B&color=38BDF8" alt="ISO 18405 / SoundCoop" />
