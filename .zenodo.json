@@ -1,0 +1,32 @@
+{
+  "title": "mariphony-vault: Cloud-Native Zarr/STAC Ocean Sound Archive, HMD & Defense Sanitizer",
+  "description": "Cloud-native Zarr/STAC ocean soundscape archive with Hybrid Millidecade Spectra conversion, DEFENSE_SANITIZED narrowband machinery scrubber, mystery-sound atlas, and anonymous NOAA/MBARI/ReefSet/Watkins/ShipsEar connectors.",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Saravanan, Anbu",
+      "affiliation": "Mariphony (GitHub: @Alphalite07)"
+    }
+  ],
+  "keywords": [
+    "bioacoustics",
+    "zarr",
+    "stac",
+    "hybrid-millidecade-spectra",
+    "ocean-data"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Mariphony/mariphony-vault",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://mariphony.github.io",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}
